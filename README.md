@@ -18,7 +18,7 @@
 | 05 | Web 开发        | 计算机网络基础、HTTP、Gin 框架与中间件、Hertz、项目结构、RESTful API       | 盛小峰  |
 | 06 | 关系型数据库 (MySQL & PG) | 安装与容器化部署、SQL 核心语法、MySQL 与 PostgreSQL 对比、GORM 框架实战 | 唐浩铭 |
 | 07 | 非关系型数据库       | Redis（缓存、锁）、MongoDB（文档存储）、Neo4J 简介 | 李洺鑫 |                             | 李洺鑫  |
-| 08 | 容器化           | Linux 基础、Docker 基础概念、镜像与容器、Dockerfile 编写、Compose 编排 | 待定  |
+| 08 | 容器化           | Linux 基础、Docker 基础概念、镜像与容器、Dockerfile 编写、Compose 编排 | 崔晓磊  |
 | 09 | 单体项目实战        | 日志与配置管理、Web + DB + Redis 实战、Docker 部署与复盘优化             | 陈浩然  |
 | 10 | 微服务及微服务框架     | 微服务理论、Kitex 与 go-zero                                 | 陈浩然  |
 | 11 | 服务发现与服务治理     | 服务发现中间件，熔断、限流、降级等服务治理相关内容                             | 唐浩铭 |
