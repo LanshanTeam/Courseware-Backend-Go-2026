@@ -1,5 +1,7 @@
 # 第 10 节课　单体架构开发实战
 
+![Mini Forum 的三层小楼，依次接收请求、核对业务规则、存取数据](images/mini-forum.png)
+
 ## 第一章　从前几节课的作业说起
 
 ### 1.1 这节课要做什么？
@@ -30,6 +32,53 @@
 拿发帖举个例子。用户填好标题和正文，点击“发布”。前端把内容发给后端，后端先确认用户是谁，再检查标题和正文是否符合要求。保存成功后，后端把新帖子的编号返回给前端，前端就能带着这个编号打开刚刚发布的帖子。
 
 这个过程中，前端不需要知道后端用了哪条 SQL，也不用关心帖子表的字段是怎么设计的。只要双方约定好请求怎么发、结果怎么读，后端就可以逐步改进内部实现。接下来，我们先把这份约定写出来。
+
+### 1.3 先让服务器回一句 pong
+
+打开 [最小示例的 main.go](code/v0.1.0/main.go)。如果暂时拿掉用户、帖子和数据库，后端还剩下什么？先看这三行。
+
+```go
+r.GET("/ping", func(c *gin.Context) { // 约定请求方法和路径
+    c.JSON(http.StatusOK, gin.H{"message": "pong"}) // 写回状态码和 JSON
+})
+```
+
+程序启动时，Gin 把路径和函数对应起来。等请求真的到了，函数才会执行。这里的 `c` 代表这一次请求的上下文，后面注册时读用户名、发帖时取登录身份、出错时返回提示，都会用到它。
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant G as Gin 路由
+    participant H as 处理函数
+    C->>G: GET /ping
+    G->>H: 找到对应函数
+    H-->>C: 200 OK · JSON 中的 message 为 pong
+    C->>G: GET /posts
+    G-->>C: 404 · 还没有注册这条路由
+```
+
+按[启动说明](code/v0.1.0/README.md)运行 `go run .`，另开终端访问 `http://127.0.0.1:8080/ping`。再把地址末尾换成 `/posts`。**第二次虽然是 404，服务器也确实收到了请求。** 假如把程序关掉再访问，客户端连 HTTP 状态码都拿不到。这就是排查接口时要先分清的两种情况。
+
+> [!NOTE]
+> `/ping` 只用于检查 HTTP 服务能否应答，不计入八个业务接口。它没有查询数据库，所以收到 pong 也不能证明注册一定成功。
+
+<details>
+<summary><b>项目版本与代码索引</b> · 每个目录都是一个可以独立运行的 Go 项目</summary>
+
+| 版本与启动说明 | 这一版回答什么问题？ | 关键代码 |
+| --- | --- | --- |
+| [热身 v0.1.0](code/v0.1.0/README.md) | 怎么收到第一次响应？ | [路由和入口](code/v0.1.0/main.go) |
+| [V0](code/v0/README.md) | 用户名怎么存进 MySQL？ | [用户模型](code/v0/model/user.go) · [注册](code/v0/service/user.go) |
+| [V1](code/v1/README.md) | Service 用的 DAO 从哪里来？ | [组装依赖](code/v1/main.go) |
+| [V2](code/v2/README.md) | 注册失败后去哪儿找原因？ | [配置](code/v2/config/config.go) · [访问日志](code/v2/middleware/log.go) |
+| [V3](code/v3/README.md) | 登录后怎样续期和退出？ | [认证逻辑](code/v3/service/auth.go) · [刷新会话](code/v3/dao/cache/token.go) |
+| [V4](code/v4/README.md) | 谁可以删除帖子？ | [路由分组](code/v4/router/router.go) · [权限判断](code/v4/service/post.go) |
+| [V5](code/v5/README.md) | 第二次查帖子还要读表吗？ | [详情查询](code/v5/service/post.go) · [Redis 封装](code/v5/dao/cache/post.go) |
+| [V6](code/v6/README.md) | 三个容器怎么一起运行？ | [Dockerfile](code/v6/Dockerfile) · [Compose](code/v6/compose.yaml) |
+
+切换版本前用 Ctrl+C 停止上一版，释放 8080 端口。V0 集中演示注册，只挂载注册路由。V1 起保留 `/ping`。这些目录名表示教学进度，和请求路径里的 API 版本各自独立。
+
+</details>
 
 ## 第二章　RESTful API 设计
 
@@ -218,10 +267,10 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"code":10001,"message":"标题不能为空","data":null}
+{"code":10001,"message":"标题和正文不能为空","data":null}
 ```
 
-**有了 HTTP 状态码，为什么还要一个业务码？** 假设标题为空和页码小于 1 都返回 400。前端可以根据业务码区分这两种情况，例如收到 10001 就标出标题框，收到 10002 就提示检查页码。这样，即使后来修改了提示语，前端也不用跟着改判断条件。这里的数字是项目内部约定，HTTP 协议没有规定它们的含义。
+**有了 HTTP 状态码，为什么还要一个业务码？** 假设标题为空和页码小于 1 都返回 400。前端可以根据业务码区分这两种情况，例如发帖时收到 10001 就提示检查标题和正文，收到 10002 就提示检查页码。这样，即使后来修改了提示语，前端也不用跟着改判断条件。这里的数字是项目内部约定，HTTP 协议没有规定它们的含义。
 
 再看删除帖子。同一个按钮，为什么有时应该让用户登录，有时却应该提示他没有权限？
 
@@ -240,8 +289,6 @@ Content-Type: application/json
 
 下面列的是最终版的接口约定。表中成功返回的数据都放在 `data` 字段里。删除和退出成功时使用 204，响应没有正文，也就不用再包一层 JSON。
 
-
-
 #### 帖子模块
 
 | 功能 | 方法与完整路径 | 请求参数 | 成功响应 |
@@ -257,7 +304,7 @@ Content-Type: application/json
 
 | 功能 | 方法与完整路径 | JSON 请求体字段 | 成功响应 |
 | --- | --- | --- | --- |
-| 注册 | `POST /api/v1/auth/signup` | username、password | 201，返回用户 ID |
+| 注册 | `POST /api/v1/auth/signup` | username、password | 201，返回用户 ID 和用户名 |
 | 登录 | `POST /api/v1/auth/login` | username、password | 200，返回 access_token 和 refresh_token |
 | 刷新登录凭证 | `POST /api/v1/auth/refresh` | refresh_token | 200，返回一对新凭证 |
 | 退出登录 | `POST /api/v1/auth/logout` | refresh_token | 204，撤销当前刷新会话，无响应正文 |
@@ -302,6 +349,8 @@ Content-Type: application/json
 经常听到的“高内聚、低耦合”，放到这里，就是把有关注册资格的规则放在一起，同时让它尽量少依赖 HTTP 和 SQL 的具体写法。
 
 ### 3.2 三层架构
+
+回头看开篇图里的橙色纸条。楼上的 Gopher 负责接收请求，中间那位核对业务规则，楼下那位查找和保存记录。换成注册接口，纸条上写的是用户名和密码。走到最下面时，交给数据库保存的密码已经变成了哈希值。三层在同一个程序里，通过 Go 函数互相调用。
 
 传统的三层架构把应用分成表示层、业务逻辑层和数据访问层。往届课件常把对外处理请求的这一层叫作 API 层。沿用今年 Web 课的命名，我们把处理 HTTP 请求的函数放进 handler 包。
 
@@ -412,7 +461,7 @@ type User struct {
 第五节课讲中间件时，把执行顺序画成了 A → B → C → B → A。现在我们把中间的业务处理函数展开，看看注册时会发生什么。
 
 ```text
-请求进入日志中间件，记下开始时间
+请求进入日志中间件，生成请求编号
     ↓ c.Next()
     Handler 解析注册请求
         → Service 判断能否注册
@@ -421,10 +470,10 @@ type User struct {
         ← 返回注册结果或错误
     Handler 写入 HTTP 响应
     ↓ c.Next() 后面的代码继续执行
-日志中间件记录状态码和耗时
+日志中间件记录请求编号和最终状态码
 ```
 
-日志中间件为什么能知道注册耗时多久？因为它在调用 `c.Next()` 之前记下了时间，等里面的处理函数执行完，再计算时间差。即使用户名冲突，Handler 提前返回了 409，中间件也能记录这次请求。
+Handler 在用户名冲突时提前 `return`，为什么还看得见 409 的访问日志？这里的 `return` 结束的是 Handler。外层中间件等 `c.Next()` 返回后，还能通过 `c.Writer.Status()` 读到刚才写入的状态码。
 
 洋葱模型解释的是中间件在请求处理前后怎么执行。三层架构解释的是进入 Handler 以后，各部分代码怎么分工。注册接口本身不要求先登录，等后面写发布帖子接口时，再加上验证身份的中间件。
 
@@ -590,7 +639,7 @@ auth.POST("/signup", handler.SignUp) // 把方法和完整路径绑定到处理�
 
 ### 4.7 启动服务，用三次请求验证注册
 
-按启动说明设置好数据库连接，在 V0 目录的两个终端依次执行。
+按 [V0 启动说明](code/v0/README.md)设置好数据库连接，在 V0 目录的两个终端依次执行。
 
 ```powershell
 # 终端一，保持运行
@@ -629,7 +678,7 @@ go run ./demo
 
 </details>
 
-这个阶段可以提交 `feat: implement user signup`，用 v0 标记。还有个问题留给下一版：从 `CreateUser(user)` 的参数里，我们能看出它用的是哪个数据库连接吗？
+这个阶段可以提交 `feat: implement user signup`，用 `v0` 标记。在独立演示仓库的 VS Code 源代码管理面板提交后，按 Ctrl+Shift+P，搜索 `Git: Create Tag`，按提示为当前提交创建名为 `v0` 的标签。标签给这次提交起了个方便回看的名字。还有个问题留给下一版：从 `CreateUser(user)` 的参数里，我们能看出它用的是哪个数据库连接吗？
 
 ## 第五章　把依赖交给调用方（V1）
 
@@ -667,155 +716,88 @@ auth.POST("/signup", h.SignUp)
 
 怎么确认这次重构没有改坏注册？还用 V0 那三次请求。返回值仍然应该依次是 201、409 和 400。Git 中把这次修改记成 `refactor: inject user dependencies`，回看差异时重点看 DB 从哪里来、注册规则有没有变化。
 
-## 第六章　配置与日志（V2）
+## 第六章　用 Viper 管配置，用 Zap 查问题（V2）
 
-本节改编自我的学习笔记 [Zap&Viper：标准化日志和配置管理](https://www.claran-blog.work/posts/go-viper-zap/)。Viper 在第三节课已经用过，这里通过它控制一个新组件 Zap。
+同样是注册失败，用户名重复时，换个名字就可以了。数据库连不上时，换十次名字也没用。前端拿到一句“注册失败”，我们怎么知道这次到底卡在哪一步？
 
-### 6.1 配置先于日志
+### 6.1 先让日志回答两个问题
 
-把 `log.level` 写成 YAML 的嵌套字段，本地默认 info，需要排查时通过环境变量改成 debug。先加载配置并校验，再创建 Logger，最后才初始化数据库、缓存和路由。日志初始化前的失败先写到标准错误。
+第一，**哪一次请求失败了？** 第二，**程序执行到哪一步出了错？** 用 `fmt.Println(err)` 能看到一句错误。可是十个人同时注册时，终端里好几条输出挤在一起，光看一句错误很难知道它对应谁的请求。
+
+Zap 是 Go 的一个结构化日志库。所谓结构化，就是把事件名和需要查询的信息分开存。下面摘自 [V2 的注册 Handler](code/v2/handler/user.go)。
 
 ```go
-v := viper.New()
-v.SetDefault("log.level", "info")
-v.SetConfigFile("config.yaml")
-if err := v.BindEnv("log.level", "LOG_LEVEL"); err != nil {
+zap.L().Error("signup.failed",
+    zap.String("request_id", c.GetString("request_id")),
+    zap.Error(err),
+)
+```
+
+`zap.L()` 取出项目初始化好的 Logger，`Error` 表示这次操作失败了。第一项是稳定的事件名，后面两个字段分别保存请求编号和错误文本。这样我们既可以按事件名找出所有注册失败，也可以按编号只看一位同学刚才那一次请求。
+
+### 6.2 把 Logger 接到项目里
+
+打开 [main.go](code/v2/main.go)，按启动顺序看。先调用 `config.Load()`，再用读出的日志级别初始化 Logger，最后连接数据库、注册路由。配置都没读成功时，Zap 还没准备好，所以入口用标准库 `log` 报告启动错误。
+
+[初始化函数](code/v2/util/logger/logger.go)中，先看这几行就够了。
+
+```go
+cfg := zap.NewProductionConfig()       // 从一套 JSON 日志配置开始
+cfg.Level = level                      // 允许哪些级别的日志输出
+cfg.OutputPaths = []string{"stdout"}   // 本机看终端，部署后看容器日志
+l, err := cfg.Build()                  // 根据配置创建 Logger
+if err != nil {
     return nil, err
 }
-if err := v.ReadInConfig(); err != nil {
-    return nil, fmt.Errorf("read config: %w", err)
-}
-cfg := zap.NewProductionConfig()
-if err := cfg.Level.UnmarshalText([]byte(v.GetString("log.level"))); err != nil {
-    return nil, fmt.Errorf("invalid log.level: %w", err)
-}
-return cfg.Build()
+zap.ReplaceGlobals(l)                  // 后面可以通过 zap.L() 取得它
 ```
 
-以上是返回 `(*zap.Logger, error)` 的初始化函数片段。对这里的三个来源，环境变量覆盖文件，文件覆盖默认值。默认值不能替代必需的配置文件。笔记里 YAML 的 `${APP_NAME}` 是代码调用 os.ExpandEnv 展开的。本例直接绑定环境变量，便于看清谁覆盖了谁。
+| 级别 | 论坛里什么时候用 | 示例 |
+| --- | --- | --- |
+| Debug | 排查时才需要的细节 | `http.start`，请求刚进来 |
+| Info | 正常运行中值得保留的事件 | `forum.start`、`http.request` |
+| Warn | 某项能力出了问题，还有其他处理办法 | 后面读缓存失败，仍可以查 MySQL |
+| Error | 本次操作因内部故障失败 | `signup.failed`，查重时连不上数据库 |
 
-### 6.2 第一个 Logger
+日志级别设成 `info` 时，表中第一行不会输出。用户名重复是已知的业务结果，访问日志里的 409 已经说明了情况。一次注册失败也不该调用 `Fatal`，否则其他人正在使用的服务会一起退出。
 
-在独立的示例目录执行 `go mod init example.com/zaplab` 和 `go get go.uber.org/zap@v1.27.0`。第一次只关注下面三种预设的输出差异。
+### 6.3 顺着请求编号找到原因
 
-| 创建方式 | 适合看什么 |
-|---|---|
-| `zap.NewExample()` | 最少的 JSON 字段，适合观察消息和附加字段 |
-| `zap.NewDevelopment()` | 本地控制台，默认可见 Debug，Warn 及以上默认带堆栈 |
-| `zap.NewProduction()` | 默认 Info 起，JSON 带时间和调用位置，便于检索 |
+再看[日志中间件](code/v2/middleware/log.go)。在 `c.Next()` 前生成编号，既存到当前请求的上下文，也写进 `X-Request-ID` 响应头。等 Handler 写完响应，中间件就能拿到最终状态码。下面把一次数据库连接失败的输出简化一下，看看前后端各自能读到什么。
 
-后两种构造函数会返回错误，先检查再使用。开发模式里的多行堆栈可能来自一条 Warn，不代表发生了多次故障。
+![同一请求编号连接客户端的 500 响应、访问日志与注册错误日志](images/request-id.svg)
 
-```go
-logger.Info("post.created", zap.Uint64("post_id", 7), zap.Bool("cached", false))
-sugar := logger.Sugar()
-sugar.Infof("created post %d", 7)
-sugar.Infow("post.created", "post_id", 7, "cached", false)
-```
-
-第一行通过强类型 Field 写入数字和布尔值。第二行只产生一段文字。第三行用键值对保留字段。把 Infow 写成 Info 时，参数会拼入消息。以后想查“所有 post_id 等于 7 的请求”，你更想拿到哪种记录？
-
-### 6.3 哪些东西该写进日志
-
-| 场景 | 级别与字段 |
-|---|---|
-| 启动、注册路由、正常关闭 | Info 记服务、地址和生命周期，路由清单可放 Debug |
-| 请求完成 | Info 记 request_id、方法、路由模板、状态码和耗时 |
-| 查缓存命中或未命中 | Debug 记操作和帖子 ID。正常未命中无须告警 |
-| 缓存暂时不可用，但数据库能接手 | Warn 记失败操作、回源结果 |
-| 数据库异常导致详情接口失败 | Error 记请求标识、对象、操作与可安全展示的错误链 |
-
-日常请求出错不要调用 Fatal，它会结束整个进程。Panic 会触发 panic，DPanic 在开发模式也会 panic。不要为了看输出在正在服务的接口中逐个试。密码、完整令牌、数据库连接串和请求正文都不能直接写进日志。
-
-### 6.4 从一条注册失败的日志查起
-
-注册页面显示“注册失败”，前端带来一个请求编号 demo-42。先查这个编号的访问日志，确认确实是 POST /api/v1/auth/signup 返回了 500。再找同一编号的错误日志，沿错误链读到 check username 和 connection refused，就能把范围缩小到注册查重时的数据库连接。核对端口和数据库状态，恢复后再用新用户名注册验证。
-
-<details>
-<summary>拓展阅读 · 日志双写与 PowerShell 检索（用后面会写到的帖子接口举例）</summary>
-
-
-下面这段程序模拟了一次数据库连接失败。我们把同一批日志同时写到终端和 app.log，看看两边的日志级别有什么区别。
-
-```go
-package main
-
-import (
-    "errors"
-    "fmt"
-    "os"
-
-    "go.uber.org/zap"
-    "go.uber.org/zap/zapcore"
-)
-
-func main() {
-    f, err := os.OpenFile("app.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
-    if err != nil {
-        fmt.Fprintln(os.Stderr, err)
-        return
-    }
-    defer f.Close()
-    enc := zap.NewProductionEncoderConfig()
-    enc.EncodeTime = zapcore.ISO8601TimeEncoder
-    console := enc
-    console.EncodeLevel = zapcore.CapitalColorLevelEncoder
-    screen := zapcore.NewCore(zapcore.NewConsoleEncoder(console),
-        zapcore.Lock(os.Stdout), zap.DebugLevel)
-    file := zapcore.NewCore(zapcore.NewJSONEncoder(enc),
-        zapcore.Lock(f), zap.InfoLevel)
-    logger := zap.New(zapcore.NewTee(screen, file), zap.AddCaller())
-    defer logger.Sync()
-
-    req := logger.With(zap.String("request_id", "demo-42"), zap.Uint64("post_id", 7))
-    req.Debug("post.lookup")
-    // 模拟一次可安全展示的存储错误，不访问真实数据库。
-    cause := errors.New("connection refused")
-    daoErr := fmt.Errorf("query posts by id: %w", cause)
-    err = fmt.Errorf("get post detail: %w", daoErr)
-    req.Error("post.detail.failed", zap.Error(err))
-    req.Info("http.request", zap.String("route", "/api/v1/posts/:id"),
-        zap.Int("status", 500), zap.Int("latency_ms", 12))
-}
-```
-
-**拆开看。** Level 决定是否记录，Encoder 把事件编码为控制台文本或 JSON，WriteSyncer 指定输出位置，Core 把三者组合起来。NewTee 将同一条事件交给多个 Core。With 把同一个请求的公共字段附到后续日志。业务服务中每次请求都应有自己的编号。
-
-首次运行时屏幕三行、文件两行。屏幕显示彩色等级，文件保留可解析的 JSON。若要只在文件里记错误，把 file 的最低级别改成 zap.ErrorLevel。文件以追加方式打开，重复运行时只看最后一批记录。
-
-```powershell
-Get-Content ./app.log -Tail 2 | ConvertFrom-Json |
-    Where-Object request_id -eq 'demo-42' |
-    Format-List level,ts,caller,msg,request_id,post_id,route,status,latency_ms,error
-```
-
-先读 http.request，知道详情接口耗时 12 ms，返回 500。沿着 demo-42 找到 post.detail.failed，看到对象为 7。再从外向内读：
+假设同学把编号 `a82f7b103d991ce4` 发过来。先按编号找到 `http.request`，确认是注册返回了 500。再找同一编号的 `signup.failed`，重点读 `error` 字段。
 
 ```text
-get post detail → query posts by id → connection refused
-业务动作          持久化操作          底层原因
+check username: dial tcp 127.0.0.1:13306: connect: connection refused
 ```
 
-可以断定连接被拒绝，还不能断定数据库一定宕机。下一步核对地址、端口和服务状态。caller 指向写日志的位置，错误产生的位置可能在更深一层。
+- **check username** 来自 [Service](code/v2/service/user.go) 的 `fmt.Errorf("check username: %w", err)`。注册还停在查重，密码哈希和新增用户都没执行。
+- **127.0.0.1:13306** 是当时实际连接的地址。先对照 `FORUM_DSN` 和 MySQL 的端口映射。
+- **connection refused** 表示连接被拒绝。地址写错、服务还没启动都可能出现这个结果。核实后再注册一次，看响应能否回到 201。
 
-</details>
+错误沿调用链返回就够了。DAO 返回查询错误，Service 用 `%w` 补上当时在做什么，Handler 用 `errors.Is` 判断已知错误，对意外故障记录一次详细原因。`zap.Error(err)` 只负责记录，函数后面仍要写响应并 `return`。
 
-### 6.5 错误应该在哪里交代清楚
+> [!IMPORTANT]
+> 客户端收到 HTTP 状态码、业务码、可读提示和请求编号。内部地址和底层报错留给后端排查。密码、完整令牌、连接串和整段请求正文都不要写进日志。
 
-DAO 用 `%w` 包装原因，Service 补业务上下文，Handler 用 `errors.Is` 沿错误链判断已知错误。`%v` 能保留显示文本，但不能靠它解包原始错误。日志里的 `zap.Error(err)` 负责输出错误文本，不替代 return。避免每层都把同一次故障打印成一次新事故。
+### 6.4 不重启服务，临时打开 Debug
 
-真实 API 中，找不到帖子走 404。内部失败时，日志记录经过检查的原因，客户端只收到通用提示和 request_id。访问日志仍然保留状态与耗时。验证修复时，重新请求那篇已知存在的帖子，检查是否回到 200。
+按 [V2 启动说明](code/v2/README.md)运行程序，保持服务端终端可见。演示前确认没有设置 `LOG_LEVEL`，因为环境变量的优先级高于文件。
+
+1. 先用 `curl.exe -i http://127.0.0.1:8080/ping` 发一次请求。默认 `info` 级别下能看到 `http.request`。
+2. 把 [config.yaml](code/v2/config.yaml) 的 `level: info` 改成 `level: debug` 并保存。再发一次，相同编号下会多出一条 `http.start`。
+3. 把级别改回 `info`。再访问一次，确认只保留完成记录。
+
+这个变化靠两处代码配合。[Viper](code/v2/config/config.go) 的 `WatchConfig()` 监听文件，回调解析新级别，成功后调用 `cfg.Level.SetLevel(level)`。Logger 和配置共享一个 `zap.AtomicLevel`，所以已经创建的 Logger 也能读到新值。级别写错时沿用上一次有效值。
+
+**这里仅热更新日志级别。** 修改监听地址并不会让已经打开的端口跟着变化，数据库连接同样需要重启后重新建立。
 
 <details>
-<summary>拓展阅读 · 颜色、全局实例与按日期分片</summary>
+<summary>拓展阅读 · 想把日志同时写到文件和终端怎么办？</summary>
 
-
-- 调整时间用 `EncodeTime`，例如 `zapcore.TimeEncoderOfLayout("2006-01-02 15:04:05")`。这是输出编码。颜色只加到终端，别往 JSON 前拼带颜色的项目名前缀，项目名可用 `logger.With(zap.String("app", "mini-forum"))`。
-- `zap.ReplaceGlobals(logger)` 注册全局实例，`zap.L()` 与 `zap.S()` 分别获取 Logger 和 SugaredLogger。已经绑定请求标识的 req 应继续传下去，重新获取全局对象会丢失这次请求的字段。
-- 双写和分流有区别。Info 以上写 app.log，Error 以上写 error.log，错误会出现在两份文件中。若需互斥分流，普通文件的条件还要加上“低于 Error”。
-- 按日切换文件时，普通文件和错误文件都要在日期变化后更新。读原笔记，假设昨天 23:59 已创建 errFile，今天 00:01 又报错，单独判断 `errFile == nil` 会发生什么？旧句柄仍指向昨天的文件。可以把轮转职责交给写入器，让编码器专注输出格式。
-
-参阅 [Zap](https://pkg.go.dev/go.uber.org/zap)、[zapcore](https://pkg.go.dev/go.uber.org/zap/zapcore) 与 [Viper](https://github.com/spf13/viper)。
+先想清楚每份日志给谁看、要保留哪些级别，再决定如何组织输出。我的笔记 [Zap 与 Viper](https://www.claran-blog.work/posts/go-viper-zap/) 里有输出格式、日志双写和文件管理的例子。本项目统一写到标准输出，后面放进容器也能直接查看。
 
 </details>
 
@@ -832,7 +814,7 @@ DAO 用 `%w` 包装原因，Service 补业务上下文，Handler 用 `errors.Is`
 | Access Token | 访问需要登录的业务接口 | 短期 JWT，例如 15 分钟，包含用户 ID 和过期时间 |
 | Refresh Token | 访问凭证过期后续期，或退出当前会话 | 随机生成，例如 7 天，Redis 中保存摘要对应的用户信息 |
 
-Web 课已经介绍过 JWT 的三段结构。这里只记住一件事，能解码出用户编号不代表这个编号可信。验证预期签名算法、签名、有效期和相关声明都通过后，后端才能采用其中的身份。密码等敏感信息不能放进载荷。
+把 [JWT 的签发与校验](code/v3/util/token/token.go) 和 [登录流程](code/v3/service/auth.go) 放到一起看。JWT 用两个点分隔头部、载荷和签名。头部说明所用算法，载荷里有身份和过期时间，签名用来校验内容有没有被篡改。这里只记住一件事，能解码出用户编号不代表这个编号可信。验证预期签名算法、签名、有效期和相关声明都通过后，后端才能采用其中的身份。密码等敏感信息不能放进载荷。
 
 ### 7.2 为什么退出之后，有些请求还会成功？
 
@@ -840,7 +822,7 @@ Web 课已经介绍过 JWT 的三段结构。这里只记住一件事，能解�
 
 按时间顺序跟一次登录。小蓝拿到 A1 和 R1，用 A1 发帖。A1 过期后，他把 R1 发给 `POST /api/v1/auth/refresh`，服务端校验刷新会话，换发 A2 和 R2。旧的 R1 已经用过，再交一次就应被拒绝。
 
-在 Redis 里，检查并消费旧值、登记新值需要原子地完成，否则同时发来的两个刷新请求可能都读到有效的 R1。具体 Redis 操作收进 dao/cache，Service 决定何时轮换和撤销。
+在 Redis 里，检查并消费旧值、登记新值需要原子地完成，否则同时发来的两个刷新请求可能都读到有效的 R1。具体 Redis 操作收进 [dao/cache](code/v3/dao/cache/token.go)，Service 决定何时轮换和撤销。
 
 退出时，`POST /api/v1/auth/logout` 撤销 R2 对应的刷新会话。此时再用 R2 续期会失败。如果业务接口只在本地校验短期 JWT，A2 在到期前仍可能通过。**“不能再续期”和“现有凭证立刻失效”是两件事。** 这也是本例给访问凭证设置较短有效期的原因。
 
@@ -887,7 +869,7 @@ c.Next()
 | 详情 | 把路径 id 转成正整数 | 区分不存在和查询失败 | First 按主键查询 |
 | 删除 | 取帖子 ID 和用户 ID | 确认作者身份后才删除 | 带作者条件删除并检查影响行数 |
 
-**列表和详情的区别。** 请求第 2 页、每页 10 条，就跳过前 10 条。排序时加上 id，避免两篇帖子发布时间相同时顺序不稳定。
+**列表和详情的区别。** 当前实现直接返回帖子数组，每项都带正文，首页可以只展示标题和作者。详情接口按 ID 返回单个对象。 请求第 2 页、每页 10 条，就跳过前 10 条。排序时加上 id，避免两篇帖子发布时间相同时顺序不稳定。
 
 ```go
 offset := (page - 1) * size // page 和 size 已经校验过
@@ -906,6 +888,44 @@ result := db.Where("id = ? AND author_id = ?", postID, userID).Delete(&model.Pos
 
 只有语句成功且确实删到目标记录，才返回 204。至此，上面约定的八个接口就有了各自的实现位置。
 
+### 7.5 跟着同一篇帖子看删除的四种结果
+
+[请求演示](code/v4/demo/main.go)让甲发一篇帖子，接下来只换凭证。图中的 7 代表刚创建的帖子编号。假设数据库正常，路径参数也正确，看看每一次请求走到了哪一步。
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant M as 认证中间件
+    participant H as Handler
+    participant S as Service
+    participant D as MySQL DAO
+    C->>M: DELETE /api/v1/posts/7
+    alt 未带有效凭证
+        M-->>C: 401 请重新登录
+    else 凭证有效
+        M->>H: 传递已验证的用户 ID
+        H->>S: 删除帖子 7，附当前用户 ID
+        S->>D: 查询帖子 7
+        D-->>S: 帖子或不存在的结果
+        alt 已经没有这篇帖子
+            S-->>H: ErrNoPost
+            H-->>C: 404
+        else 乙尝试删除甲的帖子
+            S-->>H: ErrForbidden
+            H-->>C: 403
+        else 甲删除自己的帖子
+            S->>D: 按帖子 ID 和作者 ID 删除
+            D-->>S: 影响一行
+            S-->>H: 成功
+            H-->>C: 204
+        end
+    end
+```
+
+对照[认证中间件](code/v4/middleware/auth.go)、[帖子 Service](code/v4/service/post.go) 和 [DAO](code/v4/dao/mysql/post.go)，可以看到三个不同的问题。**凭证是谁的？帖子是谁的？数据库实际删到了几行？** 这三个问题分开处理，才知道拒绝请求的理由是什么。
+
+> 演示程序实际发出三次 DELETE，依次得到 401、403、204。最后用 GET 确认帖子已消失，得到 404。此时如果甲再删一次，就会走图中的 404 分支。
+
 ## 第八章　让帖子详情用上 Redis（V5）
 
 ### 8.1 只给详情加缓存
@@ -918,7 +938,7 @@ result := db.Where("id = ? AND author_id = ?", postID, userID).Delete(&model.Pos
 
 ### 8.2 把第七节课的旁路缓存写进 Service
 
-回顾[旁路缓存的读写顺序](../lesson07/lesson07.md#L254)。在 dao/cache 中封装 Get、Set、Delete，包内处理 JSON 序列化，dao/mysql 仍然只负责查表。Service 把两个包组合起来。下面用伪代码标出每个分支。
+回顾[旁路缓存的读写顺序](../lesson07/lesson07.md#L254)。在 [dao/cache](code/v5/dao/cache/post.go) 中封装 `GetPost`、`SetPost`、`DeletePost`，包内处理 JSON 序列化，dao/mysql 仍然只负责查表。Service 把两个包组合起来。下面用伪代码标出每个分支。
 
 ```text
 读取帖子详情(id)
@@ -959,6 +979,32 @@ V0 的 Go 程序监听 127.0.0.1。搬进容器后，这个地址只指向应用
 Dockerfile 中，先复制 go.mod 和 go.sum 下载依赖，再复制源码执行 `go build -o /out/forum .`。这样只改一行业务代码时，依赖层通常还能复用。注意最后的点代表编译根目录的 main 包。demo 也有一个 main 函数，它是用来发送请求的客户端，不能当成论坛服务启动。
 
 Compose 中，应用接收数据库、Redis 地址和密钥配置。MySQL 把数据目录挂载到数据卷。容器进程刚启动时，MySQL 可能还在建库，要等健康检查通过再启动应用。把这些条件说清楚，下一步就可以借助 AI 生成配置，并对照实际效果检查它。
+
+### 9.3 从宿主机追到容器里的数据库
+
+```mermaid
+flowchart LR
+    subgraph N["Compose 内部网络"]
+        A["app · Go 单体应用"] -->|"mysql:3306"| M[("MySQL")]
+        A -->|"redis:6379"| R[("Redis")]
+    end
+    C["本机浏览器或 demo"] -->|"127.0.0.1:8080"| A
+    M --- V[("mysql-data 数据卷")]
+```
+
+图里有三个容器，为什么仍叫单体？看 `app` 里面的业务代码，注册、登录和帖子依然编译在同一个 Go 程序里，随同一个镜像发布。MySQL 和 Redis 给这个程序提供数据存储。
+
+按 [V6 说明](code/v6/README.md)准备本地 `.env`，再在 `code/v6` 执行下面的命令。对照 [Dockerfile](code/v6/Dockerfile) 看第二个 `FROM`，运行镜像只从构建阶段取出编译好的程序，再带上配置文件。
+
+```powershell
+docker compose up -d --build --wait
+docker compose ps
+go run ./demo
+docker compose logs app
+docker compose down
+```
+
+**怎么判断演示成功了？** `ps` 显示服务健康后，先对照客户端和服务端。客户端两次读取同一篇帖子都是 200，服务端却先出现 `post.cache_miss`，再出现 `post.cache_hit`。作者删除之后重新查询，日志再次显示未命中，客户端收到 404。最后一条命令停止并移除这组容器，保留 MySQL 命名卷。
 
 ## 第十章　Vibe Coding：把部署文件交给 AI 之后
 
