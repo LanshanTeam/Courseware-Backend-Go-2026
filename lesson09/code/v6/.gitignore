@@ -1,0 +1,4 @@
+.env
+*.log
+forum
+forum.exe

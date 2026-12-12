@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="448" viewBox="0 0 1200 448" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>同一篇帖子，连续读两次</title>
+<rect width="1200" height="448" rx="22" fill="#f2f6fb"/>
+<text x="42" y="61" fill="#142a45" font-size="34" font-weight="700">同一篇帖子，连续读两次</text><g text-anchor="end"><text x="1158" y="58" fill="#546a83" font-size="20" font-weight="600">GET  /api/v1/posts/7</text></g>
+<g transform="translate(40 98)">
+<rect width="340" height="246" rx="16" fill="white" stroke="#d6e1ed"/>
+<rect x="20" y="23" width="48" height="42" rx="10" fill="#155eaa"/>
+<text x="30" y="52" fill="white" font-size="22" font-weight="700">01</text><text x="83" y="54" fill="#155eaa" font-size="29" font-weight="700">第一次读</text>
+<text x="21" y="111" fill="#17304a" font-size="24" font-weight="400">Redis 没有这个键</text><text x="21" y="150" fill="#17304a" font-size="24" font-weight="400">查询 MySQL 并回填</text>
+<path d="M22 179H318" stroke="#d6e1ed" />
+<text x="21" y="219" fill="#155eaa" font-size="21" font-weight="600">200  ·  cache_miss</text>
+<path d="M350 124H380m-10-10 10 10-10 10" stroke="#69819b" fill="none" stroke-width="3.8" stroke-linecap="round"/></g>
+<g transform="translate(430 98)">
+<rect width="340" height="246" rx="16" fill="white" stroke="#d6e1ed"/>
+<rect x="20" y="23" width="48" height="42" rx="10" fill="#6945ae"/>
+<text x="30" y="52" fill="white" font-size="22" font-weight="700">02</text><text x="83" y="54" fill="#6945ae" font-size="29" font-weight="700">第二次读</text>
+<text x="21" y="111" fill="#17304a" font-size="24" font-weight="400">Redis 直接返回帖子</text><text x="21" y="150" fill="#17304a" font-size="24" font-weight="400">省去数据库查询</text>
+<path d="M22 179H318" stroke="#d6e1ed" />
+<text x="21" y="219" fill="#6945ae" font-size="21" font-weight="600">200  ·  cache_hit</text>
+<path d="M350 124H380m-10-10 10 10-10 10" stroke="#69819b" fill="none" stroke-width="3.8" stroke-linecap="round"/></g>
+<g transform="translate(820 98)">
+<rect width="340" height="246" rx="16" fill="white" stroke="#d6e1ed"/>
+<rect x="20" y="23" width="48" height="42" rx="10" fill="#087368"/>
+<text x="30" y="52" fill="white" font-size="22" font-weight="700">03</text><text x="83" y="54" fill="#087368" font-size="29" font-weight="700">删除后再读</text>
+<text x="21" y="111" fill="#17304a" font-size="24" font-weight="400">已删数据库记录和缓存</text><text x="21" y="150" fill="#17304a" font-size="24" font-weight="400">回源也查不到帖子</text>
+<path d="M22 179H318" stroke="#d6e1ed" />
+<text x="21" y="219" fill="#087368" font-size="21" font-weight="600">404  ·  not found</text>
+</g>
+<circle cx="54" cy="395" r="6" fill="#087368"/><text x="75" y="403" fill="#17304a" font-size="23" font-weight="400">Service 决定操作顺序，dao/cache 和 dao/mysql 分别执行读写。</text>
+</svg>
