@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="448" viewBox="0 0 1200 448" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>构造顺序与调用方向</title>
+<rect width="1200" height="448" rx="22" fill="#f2f6fb"/>
+<text x="42" y="61" fill="#142a45" font-size="34" font-weight="700">构造顺序与调用方向</text><g text-anchor="end"><text x="1158" y="58" fill="#546a83" font-size="20" font-weight="600">V1    /    DEPENDENCIES</text></g>
+<g transform="translate(40 98)">
+<rect width="340" height="246" rx="16" fill="white" stroke="#d6e1ed"/>
+<rect x="20" y="23" width="48" height="42" rx="10" fill="#155eaa"/>
+<text x="30" y="52" fill="white" font-size="22" font-weight="700">01</text><text x="83" y="54" fill="#155eaa" font-size="29" font-weight="700">UserDAO</text>
+<text x="21" y="111" fill="#17304a" font-size="24" font-weight="400">接收 db</text><text x="21" y="150" fill="#17304a" font-size="24" font-weight="400">保存数据库连接</text>
+<path d="M22 179H318" stroke="#d6e1ed" />
+<text x="21" y="219" fill="#155eaa" font-size="21" font-weight="600">NewUserDAO(db)</text>
+<path d="M350 124H380m-10-10 10 10-10 10" stroke="#69819b" fill="none" stroke-width="3.8" stroke-linecap="round"/></g>
+<g transform="translate(430 98)">
+<rect width="340" height="246" rx="16" fill="white" stroke="#d6e1ed"/>
+<rect x="20" y="23" width="48" height="42" rx="10" fill="#6945ae"/>
+<text x="30" y="52" fill="white" font-size="22" font-weight="700">02</text><text x="83" y="54" fill="#6945ae" font-size="29" font-weight="700">UserService</text>
+<text x="21" y="111" fill="#17304a" font-size="24" font-weight="400">接收 users</text><text x="21" y="150" fill="#17304a" font-size="24" font-weight="400">保存用户 DAO</text>
+<path d="M22 179H318" stroke="#d6e1ed" />
+<text x="21" y="219" fill="#6945ae" font-size="21" font-weight="600">NewUserService(users)</text>
+<path d="M350 124H380m-10-10 10 10-10 10" stroke="#69819b" fill="none" stroke-width="3.8" stroke-linecap="round"/></g>
+<g transform="translate(820 98)">
+<rect width="340" height="246" rx="16" fill="white" stroke="#d6e1ed"/>
+<rect x="20" y="23" width="48" height="42" rx="10" fill="#087368"/>
+<text x="30" y="52" fill="white" font-size="22" font-weight="700">03</text><text x="83" y="54" fill="#087368" font-size="29" font-weight="700">UserHandler</text>
+<text x="21" y="111" fill="#17304a" font-size="24" font-weight="400">接收 svc</text><text x="21" y="150" fill="#17304a" font-size="24" font-weight="400">保存注册服务</text>
+<path d="M22 179H318" stroke="#d6e1ed" />
+<text x="21" y="219" fill="#087368" font-size="21" font-weight="600">NewUserHandler(svc)</text>
+</g>
+<circle cx="54" cy="395" r="6" fill="#087368"/><text x="75" y="403" fill="#17304a" font-size="23" font-weight="400">启动时从左向右组装；请求到达后，从右向左调用。</text>
+</svg>

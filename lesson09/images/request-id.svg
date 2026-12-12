@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>从注册失败的响应定位到查重错误</title>
+<rect width="1200" height="440" rx="22" fill="#f2f6fb"/>
+<path d="M405 239H480V146H518M480 239V329H518" stroke="#df8520" stroke-width="5" fill="none"/>
+<rect x="36" y="103" width="392" height="275" rx="18" fill="#fff" stroke="#bfd4e7"/>
+<rect x="510" y="78" width="654" height="149" rx="18" fill="#fff" stroke="#bfd4e7"/>
+<rect x="510" y="251" width="654" height="156" rx="18" fill="#fff" stroke="#bfd4e7"/>
+<text x="38" y="51" font-size="31" font-weight="700" fill="#142a45">一次注册失败，怎样找到对应的日志？</text>
+<text x="63" y="150" font-size="25" font-weight="700" fill="#155eaa">客户端收到的响应</text>
+<text x="63" y="202" font-size="30" font-weight="700" fill="#992d21">500   注册失败</text>
+<text x="63" y="247" font-size="23" font-weight="500" fill="#142a45">code    50001</text>
+<text x="63" y="299" font-size="22" font-weight="500" fill="#142a45">request_id</text>
+<text x="63" y="340" font-size="28" font-weight="700" fill="#a45108">a82f7b103d991ce4</text>
+<text x="540" y="119" font-size="25" font-weight="700" fill="#155eaa">访问日志    http.request</text>
+<text x="540" y="162" font-size="24" font-weight="500" fill="#142a45">POST   /api/v1/auth/signup      500</text>
+<text x="540" y="201" font-size="22" font-weight="500" fill="#a45108">request_id    a82f7b103d991ce4</text>
+<text x="540" y="293" font-size="25" font-weight="700" fill="#992d21">错误日志    signup.failed</text>
+<text x="540" y="339" font-size="23" font-weight="500" fill="#142a45">check username: … connection refused</text>
+<text x="540" y="381" font-size="22" font-weight="500" fill="#a45108">request_id    a82f7b103d991ce4</text>
+</svg>
