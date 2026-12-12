@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="525" viewBox="0 0 1200 525" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>同一条路径，为什么会执行不同的函数？</title>
+<desc>先从 URL 读出路径和查询参数，再结合 HTTP 方法找到处理函数。</desc>
+<rect x="0" y="0" width="1200" height="525" rx="22" fill="#f0f5fa"/>
+<text x="40" y="55" font-size="33" fill="#152e49" text-anchor="start" font-weight="700">同一条路径，为什么会执行不同的函数？</text>
+<text x="40" y="96" font-size="22" fill="#506880" text-anchor="start" font-weight="400">先从 URL 读出路径和查询参数，再结合 HTTP 方法找到处理函数。</text>
+<rect x="38" y="125" width="1124" height="123" rx="14" fill="#fff"/>
+<text x="140" y="176" font-size="27" fill="#125ba2" text-anchor="middle" font-weight="600">http://</text>
+<text x="140" y="218" font-size="21" fill="#506880" text-anchor="middle" font-weight="600">协议</text>
+<text x="360" y="176" font-size="27" fill="#086956" text-anchor="middle" font-weight="600">127.0.0.1:8080</text>
+<text x="360" y="218" font-size="21" fill="#506880" text-anchor="middle" font-weight="600">主机和端口</text>
+<text x="620" y="176" font-size="27" fill="#125ba2" text-anchor="middle" font-weight="600">/api/v1/posts</text>
+<text x="620" y="218" font-size="21" fill="#506880" text-anchor="middle" font-weight="600">资源路径</text>
+<text x="945" y="176" font-size="27" fill="#994511" text-anchor="middle" font-weight="600">?page=2&amp;page_size=10</text>
+<text x="945" y="218" font-size="21" fill="#506880" text-anchor="middle" font-weight="600">查询参数</text>
+<rect x="38" y="269" width="1124" height="53" rx="14" fill="#fff"/>
+<text x="65" y="304" font-size="23" fill="#125ba2" text-anchor="start" font-weight="600">GET</text>
+<text x="215" y="304" font-size="25" fill="#152e49" text-anchor="start" font-weight="600">/api/v1/posts</text>
+<path d="M471 295L545 295" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(545 295) rotate(0)"/>
+<text x="575" y="304" font-size="25" fill="#086956" text-anchor="start" font-weight="600">List</text>
+<text x="870" y="304" font-size="22" fill="#506880" text-anchor="start" font-weight="600">第 2 页 · 200</text>
+<rect x="38" y="329" width="1124" height="53" rx="14" fill="#fff"/>
+<text x="65" y="364" font-size="23" fill="#994511" text-anchor="start" font-weight="600">POST</text>
+<text x="215" y="364" font-size="25" fill="#152e49" text-anchor="start" font-weight="600">/api/v1/posts</text>
+<path d="M471 355L545 355" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(545 355) rotate(0)"/>
+<text x="575" y="364" font-size="25" fill="#086956" text-anchor="start" font-weight="600">Create</text>
+<text x="870" y="364" font-size="22" fill="#506880" text-anchor="start" font-weight="600">创建成功 · 201</text>
+<rect x="38" y="389" width="1124" height="53" rx="14" fill="#fff"/>
+<text x="65" y="424" font-size="23" fill="#125ba2" text-anchor="start" font-weight="600">GET</text>
+<text x="215" y="424" font-size="25" fill="#152e49" text-anchor="start" font-weight="600">/api/v1/posts/7</text>
+<path d="M471 415L545 415" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(545 415) rotate(0)"/>
+<text x="575" y="424" font-size="25" fill="#086956" text-anchor="start" font-weight="600">Detail</text>
+<text x="870" y="424" font-size="22" fill="#506880" text-anchor="start" font-weight="600">找到帖子 · 200</text>
+<rect x="38" y="449" width="1124" height="53" rx="14" fill="#fff"/>
+<text x="65" y="484" font-size="23" fill="#994511" text-anchor="start" font-weight="600">DELETE</text>
+<text x="215" y="484" font-size="25" fill="#152e49" text-anchor="start" font-weight="600">/api/v1/posts/7</text>
+<path d="M471 475L545 475" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(545 475) rotate(0)"/>
+<text x="575" y="484" font-size="25" fill="#086956" text-anchor="start" font-weight="600">Delete</text>
+<text x="870" y="484" font-size="22" fill="#506880" text-anchor="start" font-weight="600">作者删除成功 · 204</text>
+</svg>

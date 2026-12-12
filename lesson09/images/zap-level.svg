@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>同一次请求，为什么有时只看到一行日志？</title>
+<desc>用 GET /ping 对比两种配置。每发一次新请求，中间件都会生成新的编号。</desc>
+<rect x="0" y="0" width="1200" height="380" rx="22" fill="#f0f5fa"/>
+<text x="40" y="55" font-size="33" fill="#152e49" text-anchor="start" font-weight="700">同一次请求，为什么有时只看到一行日志？</text>
+<text x="40" y="96" font-size="22" fill="#506880" text-anchor="start" font-weight="400">用 GET /ping 对比两种配置。每发一次新请求，中间件都会生成新的编号。</text>
+<rect x="38" y="120" width="170" height="67" rx="14" fill="#dce9f6"/>
+<text x="123" y="163" font-size="23" fill="#125ba2" text-anchor="middle" font-weight="600">log.level</text>
+<rect x="247" y="120" width="323" height="67" rx="14" fill="#dce9f6"/>
+<text x="408.5" y="163" font-size="23" fill="#125ba2" text-anchor="middle" font-weight="600">请求进入</text>
+<rect x="615" y="120" width="191" height="67" rx="14" fill="#dce9f6"/>
+<text x="710.5" y="163" font-size="23" fill="#125ba2" text-anchor="middle" font-weight="600">处理函数</text>
+<rect x="851" y="120" width="310" height="67" rx="14" fill="#dce9f6"/>
+<text x="1006" y="163" font-size="23" fill="#125ba2" text-anchor="middle" font-weight="600">响应写完</text>
+<rect x="38" y="202" width="170" height="67" rx="14" fill="#fff"/>
+<text x="123" y="245" font-size="23" fill="#994511" text-anchor="middle" font-weight="600">info</text>
+<rect x="247" y="202" width="323" height="67" rx="14" fill="#e1e7ed"/>
+<text x="408.5" y="245" font-size="23" fill="#506880" text-anchor="middle" font-weight="600">Debug 被过滤</text>
+<path d="M575 236L607 236" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(607 236) rotate(0)"/>
+<rect x="615" y="202" width="191" height="67" rx="14" fill="#fff"/>
+<text x="710.5" y="245" font-size="23" fill="#994511" text-anchor="middle" font-weight="600">返回 pong</text>
+<path d="M811 236L843 236" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(843 236) rotate(0)"/>
+<rect x="851" y="202" width="310" height="67" rx="14" fill="#fff"/>
+<text x="1006" y="245" font-size="23" fill="#086956" text-anchor="middle" font-weight="600">Info   http.request</text>
+<rect x="38" y="284" width="170" height="67" rx="14" fill="#fff"/>
+<text x="123" y="327" font-size="23" fill="#994511" text-anchor="middle" font-weight="600">debug</text>
+<rect x="247" y="284" width="323" height="67" rx="14" fill="#fff"/>
+<text x="408.5" y="327" font-size="23" fill="#994511" text-anchor="middle" font-weight="600">Debug   http.start</text>
+<path d="M575 318L607 318" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(607 318) rotate(0)"/>
+<rect x="615" y="284" width="191" height="67" rx="14" fill="#fff"/>
+<text x="710.5" y="327" font-size="23" fill="#994511" text-anchor="middle" font-weight="600">返回 pong</text>
+<path d="M811 318L843 318" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(843 318) rotate(0)"/>
+<rect x="851" y="284" width="310" height="67" rx="14" fill="#fff"/>
+<text x="1006" y="327" font-size="23" fill="#086956" text-anchor="middle" font-weight="600">Info   http.request</text>
+</svg>

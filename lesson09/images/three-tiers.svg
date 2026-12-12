@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>一次注册，三层各自关心什么？</title>
+<desc>沿蓝色箭头看调用，沿绿色箭头看返回。橙色区域表示同一个 Go 进程。</desc>
+<rect x="0" y="0" width="1200" height="570" rx="22" fill="#f0f5fa"/>
+<text x="40" y="55" font-size="33" fill="#152e49" text-anchor="start" font-weight="700">一次注册，三层各自关心什么？</text>
+<text x="40" y="96" font-size="22" fill="#506880" text-anchor="start" font-weight="400">沿蓝色箭头看调用，沿绿色箭头看返回。橙色区域表示同一个 Go 进程。</text>
+<rect x="310" y="119" width="580" height="53" rx="14" fill="#dfeaf6"/>
+<text x="600" y="154" font-size="23" fill="#125ba2" text-anchor="middle" font-weight="600">客户端     POST /api/v1/auth/signup</text>
+<rect x="307" y="210" width="586" height="265" rx="14" fill="#f5cc93"/>
+<rect x="314" y="217" width="572" height="71" rx="14" fill="#fff"/>
+<text x="338" y="262" font-size="26" fill="#994511" text-anchor="start" font-weight="600">Handler</text>
+<text x="540" y="262" font-size="23" fill="#152e49" text-anchor="start" font-weight="600">解析请求，写回响应</text>
+<rect x="314" y="307" width="572" height="71" rx="14" fill="#fff"/>
+<text x="338" y="352" font-size="26" fill="#994511" text-anchor="start" font-weight="600">Service</text>
+<text x="540" y="352" font-size="23" fill="#152e49" text-anchor="start" font-weight="600">检查重名，生成密码哈希</text>
+<rect x="314" y="397" width="572" height="71" rx="14" fill="#fff"/>
+<text x="338" y="442" font-size="26" fill="#994511" text-anchor="start" font-weight="600">DAO</text>
+<text x="540" y="442" font-size="23" fill="#152e49" text-anchor="start" font-weight="600">查询和写入用户表</text>
+<rect x="310" y="512" width="580" height="47" rx="14" fill="#dcefe9"/>
+<text x="600" y="544" font-size="23" fill="#086956" text-anchor="middle" font-weight="600">MySQL   ·   users 表</text>
+<path d="M420 172L420 217" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(420 217) rotate(90)"/>
+<path d="M780 217L780 172" stroke="#086956" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#086956" transform="translate(780 172) rotate(-90)"/>
+<text x="283" y="202.5" font-size="22" fill="#125ba2" text-anchor="end" font-weight="600">用户名和密码</text>
+<text x="913" y="202.5" font-size="22" fill="#086956" text-anchor="start" font-weight="600">201 和用户信息</text>
+<path d="M420 288L420 307" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(420 307) rotate(90)"/>
+<path d="M780 307L780 288" stroke="#086956" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#086956" transform="translate(780 288) rotate(-90)"/>
+<text x="283" y="305.5" font-size="22" fill="#125ba2" text-anchor="end" font-weight="600">注册请求 DTO</text>
+<text x="913" y="305.5" font-size="22" fill="#086956" text-anchor="start" font-weight="600">注册结果 DTO</text>
+<path d="M420 378L420 397" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(420 397) rotate(90)"/>
+<path d="M780 397L780 378" stroke="#086956" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#086956" transform="translate(780 378) rotate(-90)"/>
+<text x="283" y="395.5" font-size="22" fill="#125ba2" text-anchor="end" font-weight="600">查重后写入 User</text>
+<text x="913" y="395.5" font-size="22" fill="#086956" text-anchor="start" font-weight="600">查询结果或写入结果</text>
+<path d="M420 468L420 512" stroke="#125ba2" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#125ba2" transform="translate(420 512) rotate(90)"/>
+<path d="M780 512L780 468" stroke="#086956" stroke-width="3"/><path d="M0 0l-13 -7v14Z" fill="#086956" transform="translate(780 468) rotate(-90)"/>
+<text x="283" y="498" font-size="22" fill="#125ba2" text-anchor="end" font-weight="600">执行 SQL</text>
+<text x="913" y="498" font-size="22" fill="#086956" text-anchor="start" font-weight="600">记录或错误</text>
+</svg>
